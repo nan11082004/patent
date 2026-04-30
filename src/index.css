@@ -1,0 +1,173 @@
+/* ─── Tailwind layers ─────────────────────────────────────────────────────── */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── Design Tokens ──────────────────────────────────────────────────────── */
+:root {
+    --green:  #00ff88;
+    --blue:   #00d4ff;
+    --yellow: #FFD700;
+    --orange: #ff6b35;
+    --purple: #a78bfa;
+    --dark:   #040c09;
+
+    --font-main:  'Outfit', sans-serif;
+    --font-mono:  'Space Grotesk', sans-serif;
+}
+
+/* ─── Global Reset ───────────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    /* Prevent horizontal scroll caused by 3D canvas overflow */
+    overflow-x: hidden;
+}
+
+body {
+    background: var(--dark);
+    color: #f0f8f2;
+    font-family: var(--font-main);
+    overflow-x: hidden;
+    /* iOS notch safe-area */
+    padding-left:   env(safe-area-inset-left);
+    padding-right:  env(safe-area-inset-right);
+    padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* ─── Scrollbar ──────────────────────────────────────────────────────────── */
+::-webkit-scrollbar       { width: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--green); border-radius: 2px; }
+
+/* ─── 3D Canvas ──────────────────────────────────────────────────────────── */
+/* Prevent canvas from causing horizontal scroll; disable touch drag on it */
+canvas {
+    max-width: 100vw !important;
+    touch-action: none;
+    display: block;
+}
+
+/* ─── Typography guard ───────────────────────────────────────────────────── */
+/* Prevent long words from breaking layout on small screens */
+h1, h2, h3, p {
+    overflow-wrap: break-word;
+    word-break:    break-word;
+}
+
+/* ─── Tap targets ────────────────────────────────────────────────────────── */
+button {
+    min-height: 36px;
+    touch-action: manipulation;
+}
+
+/* ─── Utility: Glassmorphism ─────────────────────────────────────────────── */
+.glass {
+    background:         rgba(4, 14, 10, 0.42);
+    backdrop-filter:         blur(28px);
+    -webkit-backdrop-filter: blur(28px);
+    border:     1px solid rgba(0, 255, 136, 0.16);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.28),
+                inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+@media (max-width: 640px) {
+    .glass {
+        backdrop-filter:         blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+    }
+}
+
+/* ─── Utility: Gradient Text ─────────────────────────────────────────────── */
+.gradient-text {
+    background: linear-gradient(135deg, #00ff88, #00d4ff, #FFD700);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* ─── Utility: Glow Shadows ──────────────────────────────────────────────── */
+.glow-green  { box-shadow: 0 0 20px rgba(  0, 255, 136, 0.35); }
+.glow-yellow { box-shadow: 0 0 20px rgba(255, 215,   0, 0.35); }
+.glow-blue   { box-shadow: 0 0 20px rgba(  0, 212, 255, 0.35); }
+.glow-orange { box-shadow: 0 0 20px rgba(255, 107,  53, 0.35); }
+.glow-purple { box-shadow: 0 0 20px rgba(167, 139, 250, 0.35); }
+
+/* ─── Utility: Shimmer line ──────────────────────────────────────────────── */
+@keyframes shimmer {
+    0%   { background-position: -200% center; }
+    100% { background-position:  200% center; }
+}
+
+.shimmer-line {
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(0, 255, 136, 0.6),
+        transparent
+    );
+    background-size: 200% 100%;
+    animation: shimmer 2s linear infinite;
+}
+
+/* ─── Utility: Scroll-reveal item ────────────────────────────────────────── */
+/* GSAP drives opacity/y; this just sets initial state as a fallback */
+.reveal-item {
+    opacity: 0;
+    transform: translateY(28px);
+}
+
+/* ─── Utility: Energy badge ──────────────────────────────────────────────── */
+.energy-badge {
+    display:       flex;
+    align-items:   center;
+    gap:           0.5rem;
+    padding:       0.3rem 0.9rem;
+    border-radius: 100px;
+    font-size:     0.75rem;
+    font-weight:   600;
+    border:        1px solid;
+}
+
+/* ─── Utility: Scene sticky helper ──────────────────────────────────────── */
+/* Helps GPU compositing for sticky-positioned scroll scenes */
+.scene-sticky {
+    will-change: transform, opacity;
+}
+
+/* ─── Utility: SVG patent diagram text ──────────────────────────────────── */
+.svgt {
+    font-family: var(--font-mono);
+}
+
+/* ─── Section fade-in animation ──────────────────────────────────────────── */
+@keyframes sectionFadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+.section-fade-in {
+    animation: sectionFadeIn 0.5s ease-in forwards;
+}
+
+/* ─── 3D annotation label helpers ───────────────────────────────────────── */
+/*
+ * The Html overlay from @react-three/drei mounts absolutely-positioned divs.
+ * We must NOT apply max-width or overflow constraints to generic div/section
+ * selectors, or the annotation labels get clipped and positioned incorrectly.
+ * Only constrain specific layout sections as needed.
+ */
+
+/* Prevent images and block sections from ever overflowing their containers */
+img    { max-width: 100%; height: auto; }
+section { overflow-x: hidden; }
+
+/* ─── Font faces (fallback if Google Fonts CDN is slow) ─────────────────── */
+/* Outfit + Space Grotesk are loaded via <link> in index.html; no @font-face needed */
